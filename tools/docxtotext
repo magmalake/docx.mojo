@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#
+# docxtotext — run the extractor without `pixi run`. Builds the binary on first use:
+#
+#   tools/docxtotext file.docx
+#   tools/docxtotext --info file.docx
+#
+# Symlink it onto your PATH if you like:  ln -s "$PWD/tools/docxtotext" ~/.local/bin/
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BIN="$ROOT/build/docxtotext"
+
+if [ ! -x "$BIN" ]; then
+    ( cd "$ROOT" && pixi run build ) >&2
+fi
+
+exec "$BIN" "$@"

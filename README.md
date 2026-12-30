@@ -1,12 +1,16 @@
-# docx.mojo
+# docxtotext.mojo
 
-[![Mojo Forge](https://img.shields.io/badge/Mojo_Forge-docx-0ea5e9)](https://prefix.dev/channels/mojo-forge/packages/docx) [![CI](https://github.com/magmalake/docx.mojo/actions/workflows/ci.yml/badge.svg)](https://github.com/magmalake/docx.mojo/actions/workflows/ci.yml)
+[![Mojo Forge](https://img.shields.io/badge/Mojo_Forge-docxtotext-0ea5e9)](https://prefix.dev/channels/mojo-forge/packages/docxtotext) [![CI](https://github.com/magmalake/docxtotext.mojo/actions/workflows/ci.yml/badge.svg)](https://github.com/magmalake/docxtotext.mojo/actions/workflows/ci.yml)
 
 Part of [**magmalake**](https://magmalake.org) — data lake building blocks in Mojo.
 
 A from-scratch **.docx → plain text** extractor in Mojo. Sibling to
 `pdftotext.mojo`; mirrors its layout and conventions so it can slot into
 `vault/core/src/readers.mojo` next to `pdf_text`.
+
+It only extracts text: it doesn't write or edit documents, or read images, comments
+or footnotes, and tables come out as plain lines. See
+[Scope](#scope--not-yet-handled).
 
 ## The format
 
@@ -31,7 +35,7 @@ text lives in `word/document.xml`. Extraction is two stages:
    parts. The `w:` namespace prefix is matched by local name, so unprefixed or
    alternately-prefixed documents still parse.
 
-## Public API (`src/docx.mojo`)
+## Public API (`from docxtotext import …`)
 
 Mirrors `pdftotext.mojo/src/pdf.mojo` exactly, so wiring into `readers.mojo` is
 trivial:
@@ -52,7 +56,7 @@ From [Mojo Forge](https://forge.mojolang.org), in a pixi project:
 
 ```sh
 pixi workspace channel add https://conda.modular.com/max https://forge.mojolang.org
-pixi add "mojo==1.3.0" "https://forge.mojolang.org::docx"
+pixi add "mojo==1.3.0" "https://forge.mojolang.org::docxtotext"
 ```
 
 ## Build / test
@@ -60,7 +64,7 @@ pixi add "mojo==1.3.0" "https://forge.mojolang.org::docx"
 Built with the unified Mojo toolchain via `pixi`, like every Mojo project here:
 
 ```bash
-pixi run build     # builds the `docx` CLI → build/docx
+pixi run build     # builds the `docxtotext` CLI → build/docxtotext
 pixi run test      # builds REAL .docx fixtures (python3 + stdlib zipfile),
                    # then asserts extraction over BOTH ZIP_DEFLATED and
                    # ZIP_STORED, including an &amp; → "Tom & Jerry" entity
@@ -74,8 +78,8 @@ pixi run extract -- file.docx     # extract + print
 ## CLI
 
 ```bash
-tools/docx file.docx           # extract text (builds on first use)
-tools/docx --info file.docx    # list ZIP members + their compression method
+tools/docxtotext file.docx           # extract text (builds on first use)
+tools/docxtotext --info file.docx    # list ZIP members + their compression method
 ```
 
 ## Scope / not yet handled

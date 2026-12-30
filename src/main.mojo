@@ -1,8 +1,8 @@
-"""CLI: extract plain text from .docx files (the `docx` binary).
+"""CLI: extract plain text from .docx files (the `docxtotext` binary).
 
-    docx <file.docx> [more.docx ...]   extract text and print it
-    docx --info <file.docx>            list the ZIP members (no text)
-    docx --help
+    docxtotext <file.docx> [more.docx ...]   extract text and print it
+    docxtotext --info <file.docx>            list the ZIP members (no text)
+    docxtotext --help
 
 Run it via `pixi run extract -- …`.
 Control characters in extracted text are escaped (\\xNN) so output never garbles
@@ -10,11 +10,11 @@ the terminal.
 """
 
 from std.sys import argv
-from docx import read_file, extract_text, parse_central_directory
+from docxtotext import read_file, extract_text, parse_central_directory
 
 
 def _usage():
-    print("usage: docx [--info] <file.docx> [more.docx ...]")
+    print("usage: docxtotext [--info] <file.docx> [more.docx ...]")
     print("  -i, --info   list the ZIP members instead of the text")
     print("  -h, --help   show this help")
 

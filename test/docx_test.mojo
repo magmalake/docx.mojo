@@ -6,7 +6,7 @@ Asserts: the known paragraph text appears IN ORDER with paragraph breaks, the
 `&amp;` entity decodes to `Tom & Jerry`, `<w:tab/>` becomes a tab, `<w:br/>`
 becomes a newline, and `&lt;`/`&gt;` decode to `<`/`>`."""
 
-from docx import (
+from docxtotext import (
     extract_text,
     extract_text_from_xml,
     read_file,

@@ -1,4 +1,4 @@
-"""Docx — extract plain text from a Microsoft Word .docx document (Office Open
+"""`docxtotext` — extract plain text from a Microsoft Word .docx document (Office Open
 XML), from scratch in Mojo.
 
 Pipeline:
