@@ -4,45 +4,19 @@
     docx --info <file.docx>            list the ZIP members (no text)
     docx --help
 
-Run it via `pixi run extract -- …` (resolves the zlib shim through CONDA_PREFIX).
+Run it via `pixi run extract -- …`.
 Control characters in extracted text are escaped (\\xNN) so output never garbles
-the terminal; if the zlib decoder can't load, it exits with an error rather than
-emitting raw compressed bytes.
+the terminal.
 """
 
 from std.sys import argv
 from docx import read_file, extract_text, parse_central_directory
-from zlib import inflate
 
 
 def _usage():
     print("usage: docx [--info] <file.docx> [more.docx ...]")
     print("  -i, --info   list the ZIP members instead of the text")
     print("  -h, --help   show this help")
-
-
-def _zlib_ok() -> Bool:
-    """Self-check: inflate a tiny known buffer (zlib of 'ok' -> 2 bytes). Fails if
-    libzlibmojo.so can't be loaded — in which case DEFLATE entries can't decode.
-    """
-    var probe = List[Int]()
-    probe.append(0x78)
-    probe.append(0x9C)
-    probe.append(0xCB)
-    probe.append(0xCF)
-    probe.append(0x06)
-    probe.append(0x00)
-    probe.append(0x01)
-    probe.append(0x4B)
-    probe.append(0x00)
-    probe.append(0xDB)
-    var b = List[UInt8]()
-    for i in range(len(probe)):
-        b.append(UInt8(probe[i]))
-    try:
-        return len(inflate(b)) == 2
-    except:
-        return False
 
 
 def _hexdigit(n: Int) -> String:
@@ -80,12 +54,6 @@ def main() raises:
 
     if len(files) == 0:
         _usage()
-        return
-
-    if not info and not _zlib_ok():
-        print("error: cannot load the zlib decoder (libzlibmojo.so) —")
-        print("  ZIP DEFLATE entries can't be decompressed.")
-        print("  Run via 'pixi run extract -- <file>' so CONDA_PREFIX is set.")
         return
 
     for fi in range(len(files)):

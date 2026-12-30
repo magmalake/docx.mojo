@@ -1,8 +1,8 @@
 # docx.mojo
 
-[![mojoshelf](https://mojoshelf.org/badge/docx.svg)](https://mojoshelf.org/tins/docx) [![mojo nightly](https://mojoshelf.org/badge/docx/nightly.svg)](https://mojoshelf.org/tins/docx)
+[![Mojo Forge](https://img.shields.io/badge/Mojo_Forge-docx-0ea5e9)](https://prefix.dev/channels/mojo-forge/packages/docx) [![CI](https://github.com/magmalake/docx.mojo/actions/workflows/ci.yml/badge.svg)](https://github.com/magmalake/docx.mojo/actions/workflows/ci.yml)
 
-> 💬 **Community:** questions, ideas, and show-and-tell live in [GitHub Discussions](https://github.com/millfolio/millfolio/discussions).
+Part of [**magmalake**](https://magmalake.org) — data lake building blocks in Mojo.
 
 A from-scratch **.docx → plain text** extractor in Mojo. Sibling to
 `pdftotext.mojo`; mirrors its layout and conventions so it can slot into
@@ -17,9 +17,8 @@ text lives in `word/document.xml`. Extraction is two stages:
    End-Of-Central-Directory record (sig `0x06054b50`), walk the central
    directory (sig `0x02014b50`), then follow each entry to its local file header
    (sig `0x04034b50`). Each entry is **STORED** (method 0 — bytes verbatim) or
-   **DEFLATE** (method 8). DEFLATE is inflated via the sibling
-   [`zlib.mojo`](../zlib.mojo) shim — ZIP uses **raw** deflate (no zlib header),
-   which `zlib`'s `inflate()` auto-detects (it tries the zlib wrapper, then raw).
+   **DEFLATE** (method 8). DEFLATE is inflated by
+   [deflate.mojo](https://github.com/magmalake/deflate.mojo), in pure Mojo.
 2. **XML text scan** — a focused scanner over `word/document.xml` (no full XML
    parser, in the spirit of `pdf.mojo`):
    - concatenate the text inside every `<w:t>…</w:t>` run,
@@ -47,28 +46,25 @@ Supporting (also exported): `parse_central_directory`, `extract_entry`,
 byte-buffer helper (amortized-O(1) output append; `String +=` in a loop is
 O(n²)).
 
-## Install as a mojoshelf tin
+## Install
 
-Published on [mojoshelf](https://mojoshelf.org/tins/docx) as `docx`:
+From [Mojo Forge](https://forge.mojolang.org), in a pixi project:
 
 ```sh
-pixi shelf add docx     # pixi mode (git source dependency)
-shelf add docx          # or as a git submodule
+pixi workspace channel add https://conda.modular.com/max https://forge.mojolang.org
+pixi add "mojo==1.3.0" "https://forge.mojolang.org::docx"
 ```
-
-Maintainers release new versions with `shelf publish` from the repo root
-(see [getting started](https://mojoshelf.org/getting-started)).
 
 ## Build / test
 
 Built with the unified Mojo toolchain via `pixi`, like every Mojo project here:
 
 ```bash
-pixi run build     # builds the zlib shim + the `docx` CLI → build/docx
+pixi run build     # builds the `docx` CLI → build/docx
 pixi run test      # builds REAL .docx fixtures (python3 + stdlib zipfile),
                    # then asserts extraction over BOTH ZIP_DEFLATED and
                    # ZIP_STORED, including an &amp; → "Tom & Jerry" entity
-pixi run extract -- file.docx     # extract + print (sets CONDA_PREFIX)
+pixi run extract -- file.docx     # extract + print
 ```
 
 `pixi run test` runs `tests/make_fixtures.py`, which hand-writes a minimal valid
@@ -78,14 +74,9 @@ pixi run extract -- file.docx     # extract + print (sets CONDA_PREFIX)
 ## CLI
 
 ```bash
-tools/docx file.docx           # extract text (sets CONDA_PREFIX, builds on first use)
+tools/docx file.docx           # extract text (builds on first use)
 tools/docx --info file.docx    # list ZIP members + their compression method
 ```
-
-The compiled binary `dlopen`s `libzlibmojo.so` via `$CONDA_PREFIX/lib`. Run it
-through `pixi run extract` or the `tools/docx` wrapper so that resolves; a bare
-`./build/docx` without `CONDA_PREFIX` exits with an error rather than emitting
-raw compressed bytes.
 
 ## Scope / not yet handled
 

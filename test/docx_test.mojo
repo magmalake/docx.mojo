@@ -41,18 +41,18 @@ def _check(label: String, text: String) raises:
             label + ": &lt;/&gt; not decoded to 'The <end>.' in [" + text + "]"
         )
     # Order: Hello < Tom < First < end.
-    if not (i_hello < i_tom and i_tom < i_first and i_first < i_end):
+    if not (i_hello.value() < i_tom.value() and i_tom.value() < i_first.value() and i_first.value() < i_end.value()):
         raise Error(label + ": paragraphs out of order in [" + text + "]")
     # Paragraph break between Hello and Tom.
-    if text.find("Hello, Word!\nTom & Jerry") == -1:
+    if (not text.find("Hello, Word!\nTom & Jerry")):
         raise Error(
             label + ": no paragraph break between p1 and p2 in [" + text + "]"
         )
     # <w:tab/> -> tab between First and Second.
-    if text.find("First\tSecond") == -1:
+    if (not text.find("First\tSecond")):
         raise Error(label + ": <w:tab/> not a tab in [" + text + "]")
     # <w:br/> -> newline between Second and Third.
-    if text.find("Second\nThird") == -1:
+    if (not text.find("Second\nThird")):
         raise Error(label + ": <w:br/> not a newline in [" + text + "]")
 
 
@@ -66,9 +66,9 @@ def main() raises:
     )
     var tx = extract_text_from_xml(xml)
     if (
-        tx.find("Alpha") == -1
-        or tx.find("A & B") == -1
-        or tx.find("Alpha\nA & B") == -1
+        (not tx.find("Alpha"))
+        or (not tx.find("A & B"))
+        or (not tx.find("Alpha\nA & B"))
     ):
         raise Error("xml-scan unit failed: [" + tx + "]")
 
