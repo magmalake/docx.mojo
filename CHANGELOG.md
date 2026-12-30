@@ -9,6 +9,8 @@ The first version on [Mojo Forge](https://forge.mojolang.org).
 
 ### Changed
 
+- **Breaking:** the package, the Mojo module and the command are `docxtotext`, no
+  longer `docx`: use `from docxtotext import extract_text`.
 - Moved from the millfolio organization to [magmalake](https://magmalake.org).
 - Builds with Mojo 1.3.0; earlier compilers can't load the package.
 - Decompresses with [deflate.mojo](https://github.com/magmalake/deflate.mojo), in
