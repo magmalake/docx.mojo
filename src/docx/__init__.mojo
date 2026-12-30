@@ -5,7 +5,7 @@ Pipeline:
   1. The .docx is a ZIP archive. Parse it (End-Of-Central-Directory → central
      directory → local file headers) and extract the `word/document.xml` entry.
      Each ZIP entry is STORED (method 0, bytes verbatim) or DEFLATE (method 8,
-     inflated via zlib.mojo — ZIP uses RAW deflate, no zlib header).
+     inflated via deflate.mojo — ZIP uses RAW deflate, no zlib header).
   2. Scan that XML for the run text: concatenate every `<w:t>…</w:t>`, emit a
      newline at each `</w:p>` (paragraph end), a tab for `<w:tab/>`, a newline
      for `<w:br/>` / `<w:cr/>`, and unescape XML entities. We also append the
@@ -20,7 +20,7 @@ shape, the `Buf` byte-buffer helper, and the same byte-scan style — so wiring
 this into vault/core/src/readers.mojo next to `pdf_text` is trivial.
 """
 
-from zlib import inflate
+from deflate import inflate
 
 
 # ── byte helpers ─────────────────────────────────────────────────────────────
@@ -226,8 +226,10 @@ def extract_entry(data: List[UInt8], e: ZipEntry) raises -> List[UInt8]:
 
     if e.method == 0:  # STORED
         return raw^
-    elif e.method == 8:  # DEFLATE — ZIP uses RAW deflate (no zlib
-        return inflate(raw)  # header); inflate() auto-detects raw.
+    elif e.method == 8:  # DEFLATE — ZIP uses RAW deflate (no zlib header).
+        if len(raw) == 0:
+            return raw^
+        return inflate(Span(raw))
     else:
         raise Error(
             "docx: unsupported ZIP compression method " + String(e.method)
